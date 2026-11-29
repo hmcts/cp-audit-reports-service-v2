@@ -71,6 +71,7 @@ record ReportListing(AzureProperties azure, BlobServiceClient blobServiceClient)
         final Map<String, Object> properties;
         properties = new HashMap<>(entity.getProperties());
         properties.remove(SUBMITTED_AT);
+        properties.remove("selectedUserIds");
         properties.remove("pipelineStatusDescription");
         if (!HearingId.isValid(properties.get("hearingId") instanceof String id ? id : null)) {
             properties.remove("hearingId");

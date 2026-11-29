@@ -2,6 +2,7 @@ package uk.gov.hmcts.cp.entities.input;
 
 import io.opentelemetry.api.internal.StringUtils;
 import uk.gov.hmcts.cp.utility.HearingId;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.stream.Stream;
 
@@ -18,14 +19,17 @@ public record ReportRequest(
         String caseId,
         String caseUrn,
         String materialIds,
-        String hearingId
+        String hearingId,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String selectedUserIds
 ) {
 
     public ReportRequest {
 
         if (Stream.of(auditUserId, auditUserEmail, auditReportReference, startDate, endDate).
                 anyMatch(StringUtils::isNullOrEmpty) ||
-                !allUsers && StringUtils.isNullOrEmpty(userEmail) ||
+                !allUsers && selectedUserIds == null && StringUtils.isNullOrEmpty(userEmail) ||
+                selectedUserIds != null && (allUsers || userEmail != null || userId != null ||
+                        selectedUserIds.isBlank() || "ALL_ACTIVITY".equals(searchCriteria)) ||
                 switch (searchCriteria) {
                     case "CASE" -> StringUtils.isNullOrEmpty(caseUrn);
                     case "MATERIAL" -> StringUtils.isNullOrEmpty(materialIds);

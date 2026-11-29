@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -63,7 +64,7 @@ class AuditReportDispatchTest {
             "https://fabric.invalid", "/items/{ITEM_ID}/jobs", "pipeline", "workspace");
     private static final ReportRequest REQUEST = new ReportRequest(
             "synthetic-auditor", "auditor@example.invalid", REFERENCE, "2026-11-19", "2026-11-20",
-            true, null, null, "CASE", "synthetic-case", "TEST0000001", null, null);
+            true, null, null, "CASE", "synthetic-case", "TEST0000001", null, null, null);
     private static final String JOB_LOCATION = "/items/pipeline/jobs/instances/synthetic-job";
 
     @Mock
@@ -227,6 +228,18 @@ class AuditReportDispatchTest {
 
         server.verify();
         assertNoStatusUpdate();
+    }
+
+    @Test
+    void selectedIdsAreAScalarAndOmittedEntirelyForLegacyRequests() {
+        final String selectedIds = "00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002";
+        final ReportRequest selection = new ReportRequest(
+                REQUEST.auditUserId(), REQUEST.auditUserEmail(), REFERENCE, REQUEST.startDate(), REQUEST.endDate(),
+                false, null, null, "CASE", REQUEST.caseId(), REQUEST.caseUrn(), null, null, selectedIds);
+        final JsonMapper mapper = JsonMapper.builder().build();
+
+        assertFalse(mapper.valueToTree(REQUEST).has("selectedUserIds"));
+        assertEquals(selectedIds, mapper.valueToTree(selection).path("selectedUserIds").asString());
     }
 
     private void assertFailedUpdate() {

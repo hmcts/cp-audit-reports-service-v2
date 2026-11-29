@@ -24,6 +24,7 @@ public abstract class RequestMapper {
 
     @Mapping(target = "caseId", expression = "java(caseService.getCasesByUrns(request.getCaseUrn()).stream().findFirst().map(uk.gov.hmcts.cp.entities.output.Case::targetId).orElse(null))")
     @Mapping(target = "userId", expression = "java(userService.getUsersByEmails(request.getUserEmail()).stream().findFirst().map(uk.gov.hmcts.cp.entities.output.User::userId).orElse(null))")
+    @Mapping(target = "selectedUserIds", expression = "java(userService.resolveSelectedUserIds(request.getSelectedUsers(), request.getUserEmail(), request.getAllUsers(), request.getSearchCriteria()))")
     @Mapping(target = "auditUserId", expression = "java(cjsCppUid)")
     @Mapping(target = "auditUserEmail", expression = "java(userService.getUsersByIds(cjsCppUid).stream().findFirst().map(uk.gov.hmcts.cp.entities.output.User::email).orElse(null))")
     @Mapping(target = "auditReportReference", expression = "java(java.lang.String.format(\"%s-%s\", java.time.Instant.now().toString().replace(\"-\", \"\").substring(0, 8), org.apache.commons.lang3.RandomStringUtils.secure().randomAlphanumeric(6)))")

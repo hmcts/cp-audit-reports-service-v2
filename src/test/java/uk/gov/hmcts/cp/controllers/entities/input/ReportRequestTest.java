@@ -50,7 +50,7 @@ public class ReportRequestTest {
                 auditUserId, auditUserEmail, auditReportReference,
                 startDate, endDate, allUsers,
                 userId, userEmail, searchCriteria,
-                caseId, caseUrn, materialIds, hearingId
+                caseId, caseUrn, materialIds, hearingId, null
         );
 
         if (shouldBeValid) {
