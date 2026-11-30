@@ -62,7 +62,7 @@ public class AuditReportsController
         log.info("postReportRequest");
 
         return getHeader("CJSCPPUID").
-                filter(ignored -> !HEARING.equals(auditReportRequest.getSearchCriteria())
+                filter(ignored -> HEARING != auditReportRequest.getSearchCriteria()
                         || HearingId.isValid(auditReportRequest.getHearingId())).
                 flatMap(cjsCppUid -> convertRequest(auditReportRequest, cjsCppUid)).
                 map(reportRequest -> service.
