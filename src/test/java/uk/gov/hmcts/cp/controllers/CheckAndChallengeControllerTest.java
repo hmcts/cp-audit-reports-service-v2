@@ -20,7 +20,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_validRequest() {
+    void test_getUserGrantsByDatesAndAction_validRequest() {
 
         // Given
         final LocalDate startDate = LocalDate.of(2026, 12, 1);
@@ -40,7 +40,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_invalidDateRange() {
+    void test_getUserGrantsByDatesAndAction_invalidDateRange() {
 
         // Given
         final LocalDate startDate = LocalDate.of(2026, 12, 17);
@@ -60,7 +60,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_nullStartDate() {
+    void test_getUserGrantsByDatesAndAction_nullStartDate() {
 
         // When
         final ResponseEntity<Void> response =
@@ -76,7 +76,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_nullEndDate() {
+    void test_getUserGrantsByDatesAndAction_nullEndDate() {
 
         // When
         final ResponseEntity<Void> response =
@@ -92,7 +92,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_blankAccessElement() {
+    void test_getUserGrantsByDatesAndAction_blankAccessElement() {
 
         // When
         final ResponseEntity<Void> response =
@@ -108,7 +108,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_nullAccessElement() {
+    void test_getUserGrantsByDatesAndAction_nullAccessElement() {
 
         // When
         final ResponseEntity<Void> response =
@@ -124,7 +124,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_blankAction() {
+    void test_getUserGrantsByDatesAndAction_blankAction() {
 
         // When
         final ResponseEntity<Void> response =
@@ -140,7 +140,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_nullAction() {
+    void test_getUserGrantsByDatesAndAction_nullAction() {
 
         // When
         final ResponseEntity<Void> response =
@@ -156,7 +156,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_whitespaceAccessElement() {
+    void test_getUserGrantsByDatesAndAction_whitespaceAccessElement() {
 
         // When
         final ResponseEntity<Void> response =
@@ -172,7 +172,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_whitespaceAction() {
+    void test_getUserGrantsByDatesAndAction_whitespaceAction() {
 
         // When
         final ResponseEntity<Void> response =
@@ -188,7 +188,7 @@ public class CheckAndChallengeControllerTest {
     }
 
     @Test
-    void test_grantElementsBasedOnAction_sameStartAndEndDate() {
+    void test_getUserGrantsByDatesAndAction_sameStartAndEndDate() {
 
         // Given
         final LocalDate date = LocalDate.of(2026, 12, 17);

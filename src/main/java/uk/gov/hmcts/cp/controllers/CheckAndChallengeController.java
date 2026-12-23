@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class CheckAndChallengeController implements CheckAndChallengeApi {
 
     /**
-     * Validates query parameters for Check and Challenge View Case Access Grant requests.
+     * Validates query parameters for Check and Challenge user grants requests filtered by date range and action.
      *
      * @param startDate inclusive start date of the requested range
      * @param endDate inclusive end date of the requested range; must not precede startDate

@@ -97,7 +97,7 @@ class ControllersIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void viewCaseAccessGrant_authorisedUser_returnsOk() throws Exception {
+    void getUserGrantsByDatesAndAction_authorisedUser_returnsOk() throws Exception {
 
         // Given: User belongs to Auditors group and has the required permission
         stubFor(WireMock.get(
@@ -118,7 +118,7 @@ class ControllersIntegrationTest extends IntegrationTestBase {
                 ))
         )));
 
-        // When: Authorised user requests View Case Access Grant
+        // When: Authorised user requests grants by date range and action
         mockMvc.perform(
                         get("/check-and-challenge/user-grants-by-dates-and-action")
                                 .param("startDate", "2026-12-01")
@@ -132,7 +132,7 @@ class ControllersIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void viewCaseAccessGrant_unauthorisedUser_returnsForbidden() throws Exception {
+    void getUserGrantsByDatesAndAction_unauthorisedUser_returnsForbidden() throws Exception {
         stubFor(WireMock.get(
                 "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
         ).atPriority(1).willReturn(okForContentType(
@@ -156,7 +156,7 @@ class ControllersIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void viewCaseAccessGrant_missingAction_returnsBadRequest() throws Exception {
+    void getUserGrantsByDatesAndAction_missingAction_returnsBadRequest() throws Exception {
         stubFor(WireMock.get(
                 "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
         ).atPriority(1).willReturn(okForContentType(
