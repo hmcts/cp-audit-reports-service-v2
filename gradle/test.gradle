@@ -8,6 +8,14 @@ tasks.named('test') {
   jvmArgs += [
     "-javaagent:${configurations.testRuntimeClasspath.find { it.name.contains('mockito-core') }}", '-Xshare:off'
   ]
+  // Exclude Drools and KIE classes from JaCoCo instrumentation to avoid
+  // MethodTooLargeException (e.g., DRL6Lexer.mID) during test runs
+  jacoco {
+    excludes = [
+            'org/drools/**',
+            'org/kie/**'
+    ]
+  }
   testLogging {
     events "passed", "skipped", "failed"
     exceptionFormat = 'full'
