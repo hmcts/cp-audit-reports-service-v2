@@ -33,6 +33,8 @@ class ControllersIntegrationTest extends IntegrationTestBase {
 
     @BeforeEach
     void setUp() {
+        // Clear any stubs or recorded requests from previous tests so each test starts cleanly
+        WireMock.reset();
         stubFor(WireMock.get("/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions").
                 willReturn(okForContentType(
                         "application/vnd.usersgroups.get-logged-in-user-permissions+json",
@@ -92,5 +94,121 @@ class ControllersIntegrationTest extends IntegrationTestBase {
                 andDo(print()).
                 andExpect(status().isOk()).
                 andExpect(jsonPath("$.results").isArray());
+    }
+
+    @Test
+    void getUserGrantsByDatesAndAction_authorisedUser_returnsOk() throws Exception {
+
+        // Given: User belongs to Auditors group and has the required permission
+        stubFor(WireMock.get(
+                "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
+        ).atPriority(1).willReturn(okForContentType(
+                "application/vnd.usersgroups.get-logged-in-user-permissions+json",
+                new ObjectMapper().writeValueAsString(Map.of(
+                        "groups", List.of(Map.of(
+                                "groupId", "123",
+                                "groupName", "Auditors",
+                                "prosecutingAuthority", "CPS"
+                        )),
+                        "switchableRoles", List.of(),
+                        "permissions", List.of(Map.of(
+                                "object", "Crime Platform Audit",
+                                "action", "create"
+                        ))
+                ))
+        )));
+
+        // When: Authorised user requests grants by date range and action
+        mockMvc.perform(
+                        get("/check-and-challenge/user-grants-by-dates-and-action")
+                                .param("startDate", "2026-12-01")
+                                .param("endDate", "2026-12-17")
+                                .param("accessElement", "CASE")
+                                .param("action", "VIEW")
+                                .header("CJSCPPUID", "someId")
+                )
+                .andDo(print())
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void getUserGrantsByDatesAndAction_unauthorisedUser_returnsForbidden() throws Exception {
+        stubFor(WireMock.get(
+                "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
+        ).atPriority(1).willReturn(okForContentType(
+                "application/vnd.usersgroups.get-logged-in-user-permissions+json",
+                new ObjectMapper().writeValueAsString(Map.of(
+                        "groups", List.of(),
+                        "switchableRoles", List.of(),
+                        "permissions", List.of()
+                ))
+        )));
+
+        mockMvc.perform(
+                        get("/check-and-challenge/user-grants-by-dates-and-action")
+                                .param("startDate", "2026-12-01")
+                                .param("endDate", "2026-12-17")
+                                .param("accessElement", "CASE")
+                                .param("action", "VIEW")
+                                .header("CJSCPPUID", "someId")
+                )
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getUserGrantsByDatesAndAction_missingAction_returnsBadRequest() throws Exception {
+        stubFor(WireMock.get(
+                "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
+        ).atPriority(1).willReturn(okForContentType(
+                "application/vnd.usersgroups.get-logged-in-user-permissions+json",
+                new ObjectMapper().writeValueAsString(Map.of(
+                        "groups", List.of(Map.of(
+                                "groupId", "123",
+                                "groupName", "Auditors",
+                                "prosecutingAuthority", "CPS"
+                        )),
+                        "switchableRoles", List.of(),
+                        "permissions", List.of(Map.of(
+                                "object", "Crime Platform Audit",
+                                "action", "create"
+                        ))
+                ))
+        )));
+
+        mockMvc.perform(get("/check-and-challenge/user-grants-by-dates-and-action")
+                                .param("startDate", "2026-12-01")
+                                .param("endDate", "2026-12-17")
+                                .param("accessElement", "CASE")
+                                .header("CJSCPPUID", "someId")
+                ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getUserGrantsByDatesAndAction_systemUser_returnsOk() throws Exception {
+
+        stubFor(WireMock.get(
+                "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
+        ).atPriority(1).willReturn(okForContentType(
+                "application/vnd.usersgroups.get-logged-in-user-permissions+json",
+                new ObjectMapper().writeValueAsString(Map.of(
+                        "groups", List.of(Map.of(
+                                "groupId", "123",
+                                "groupName", "System Users",
+                                "prosecutingAuthority", "CPS"
+                        )),
+                        "switchableRoles", List.of(),
+                        "permissions", List.of()
+                ))
+        )));
+
+        mockMvc.perform(
+                        get("/check-and-challenge/user-grants-by-dates-and-action")
+                                .param("startDate", "2026-12-01")
+                                .param("endDate", "2026-12-17")
+                                .param("accessElement", "CASE")
+                                .param("action", "VIEW")
+                                .header("CJSCPPUID", "someId")
+                )
+                .andExpect(status().isOk());
     }
 }

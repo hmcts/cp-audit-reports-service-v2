@@ -67,3 +67,12 @@ when
 then
   $o.setSuccess(true);
 end
+
+rule "Allow GET /check-and-challenge/user-grants-by-dates-and-action for System Users and Auditors"
+when
+  $o: Outcome()
+  $a: Action(name == "GET /check-and-challenge/user-grants-by-dates-and-action")
+  eval(userAndGroupProvider.isMemberOfAnyOfTheSuppliedGroups($a, "System Users", "Auditors"))
+then
+  $o.setSuccess(true);
+end
