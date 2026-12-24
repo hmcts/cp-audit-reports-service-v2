@@ -182,4 +182,33 @@ class ControllersIntegrationTest extends IntegrationTestBase {
                                 .header("CJSCPPUID", "someId")
                 ).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void getUserGrantsByDatesAndAction_systemUser_returnsOk() throws Exception {
+
+        stubFor(WireMock.get(
+                "/usersgroups-query-api/query/api/rest/usersgroups/users/logged-in-user/permissions"
+        ).atPriority(1).willReturn(okForContentType(
+                "application/vnd.usersgroups.get-logged-in-user-permissions+json",
+                new ObjectMapper().writeValueAsString(Map.of(
+                        "groups", List.of(Map.of(
+                                "groupId", "123",
+                                "groupName", "System Users",
+                                "prosecutingAuthority", "CPS"
+                        )),
+                        "switchableRoles", List.of(),
+                        "permissions", List.of()
+                ))
+        )));
+
+        mockMvc.perform(
+                        get("/check-and-challenge/user-grants-by-dates-and-action")
+                                .param("startDate", "2026-12-01")
+                                .param("endDate", "2026-12-17")
+                                .param("accessElement", "CASE")
+                                .param("action", "VIEW")
+                                .header("CJSCPPUID", "someId")
+                )
+                .andExpect(status().isOk());
+    }
 }
